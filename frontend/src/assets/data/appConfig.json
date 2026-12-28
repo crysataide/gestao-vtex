@@ -1,0 +1,7 @@
+{
+  "name": "gestao-vtex",
+  "version": "0.1.0",
+  "productLine": "Protheus",
+  "api_baseUrl": "/",
+  "gestaovtex_api": "http://localhost:3001/api"
+}

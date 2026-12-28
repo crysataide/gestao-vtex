@@ -1,0 +1,41 @@
+<po-page-default [p-title]="'Pedido ' + orderId" [p-actions]="actions" [p-breadcrumb]="{ items: [{ label: 'Pedidos', link: '/pedidos' }, { label: orderId }] }">
+  @if (loading()) { <po-loading-overlay p-text="Consultando a VTEX..." [p-screen-lock]="true"></po-loading-overlay> }
+  @if (updatedAt() && !loading()) { <p class="gv-muted">Consultado na VTEX às {{ updatedAt() }}.</p> }
+  @if (errorText()) { <p class="po-font-text-bold" style="color: var(--color-feedback-negative-base, #be3e37)">{{ errorText() }}</p> }
+  @if (order(); as o) {
+    <div class="po-row">
+      <po-widget class="po-md-6" p-title="Pedido na VTEX">
+        <po-info p-label="ID do pedido" [p-value]="o['orderId']"></po-info>
+        <po-info p-label="Sequência" [p-value]="o['sequence']"></po-info>
+        <po-info p-label="Status" [p-value]="statusLabel(o['status']) + ' (' + o['status'] + ')'"></po-info>
+        <po-info p-label="Criado em" [p-value]="(o['creationDate'] | date: 'dd/MM/yyyy HH:mm') ?? '—'"></po-info>
+        <po-info p-label="Autorizado em" [p-value]="(o['authorizedDate'] | date: 'dd/MM/yyyy HH:mm') ?? '—'"></po-info>
+        <po-info p-label="Valor" [p-value]="(o['value'] | currency: 'BRL') ?? ''"></po-info>
+        <po-info p-label="Forma de pagamento (regra do ERP)" [p-value]="paymentRule"></po-info>
+        <po-info p-label="Pagamentos na VTEX" [p-value]="payments"></po-info>
+        <po-info p-label="Conta VTEX" [p-value]="account"></po-info>
+      </po-widget>
+      <po-widget class="po-md-6" p-title="Cliente">
+        <po-info p-label="Nome" [p-value]="(client['corporateName'] || ((client['firstName'] ?? '') + ' ' + (client['lastName'] ?? '')))"></po-info>
+        <po-info p-label="E-mail" [p-value]="client['email']"></po-info>
+        <po-info p-label="Documento (cadastro CL)" [p-value]="documentText"></po-info>
+        <div class="gv-field">
+          <label>ID do cliente (CL)</label>
+          @if (customerId) {
+            <a class="value gv-mono" href="javascript:void(0)" (click)="openCustomer()">{{ customerId }}</a>
+          } @else { <div class="value">não localizado ({{ order()?.['documentIssue'] || 'sem userProfileId' }})</div> }
+        </div>
+        <po-info p-label="userProfileId (pedido na b2bqueiroz)" [p-value]="client['userProfileId'] || '—'"></po-info>
+      </po-widget>
+      <po-widget class="po-md-6" p-title="Entrega">
+        <po-info p-label="Recebedor" [p-value]="address['receiverName']"></po-info>
+        <po-info p-label="Endereço" [p-value]="(address['street'] ?? '') + ', ' + (address['number'] ?? '') + ' — ' + (address['neighborhood'] ?? '')"></po-info>
+        <po-info p-label="Cidade/UF" [p-value]="(address['city'] ?? '') + '/' + (address['state'] ?? '')"></po-info>
+        <po-info p-label="CEP" [p-value]="address['postalCode']"></po-info>
+      </po-widget>
+    </div>
+    <po-widget p-title="Itens">
+      <po-table [p-columns]="itemColumns" [p-items]="items" [p-striped]="true" [p-hide-columns-manager]="true"></po-table>
+    </po-widget>
+  }
+</po-page-default>

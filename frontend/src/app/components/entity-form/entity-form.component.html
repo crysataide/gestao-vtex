@@ -1,0 +1,39 @@
+<po-modal [p-title]="meta ? title : ''" p-size="xl" [p-hide-close]="busy()" [p-primary-action]="primary" [p-secondary-action]="secondary">
+  @if (meta) {
+    @switch (step()) {
+      @case ('form') {
+        @if (mode === 'edit') {
+          <p class="gv-muted">Campos desabilitados são de identidade ou de sistema e não são alterados pelo painel. Só os campos que você alterar serão enviados à VTEX.</p>
+        } @else {
+          <p class="gv-muted">Informe os campos obrigatórios. Duplicidades e vínculos são conferidos na VTEX antes de gravar.</p>
+        }
+        <app-issues [issues]="issues()"></app-issues>
+        <po-dynamic-form [p-fields]="fields" [p-value]="value" (p-form)="onForm($event)"></po-dynamic-form>
+      }
+      @case ('confirm') {
+        @if (mode === 'edit') {
+          <p>Será enviado à VTEX um <strong>PATCH</strong> em <span class="gv-mono">{{ meta.name }}/{{ original['id'] }}</span> somente com {{ changes.length }} campo(s):</p>
+        } @else {
+          <p>Será incluído em <span class="gv-mono">{{ meta.name }}</span> um registro com estes campos:</p>
+        }
+        <po-table [p-columns]="changeColumns" [p-items]="changeRows" [p-hide-columns-manager]="true" [p-striped]="true"></po-table>
+        @if (issues().length) {
+          <po-divider p-label="Conferência na VTEX"></po-divider>
+          <app-issues [issues]="issues()"></app-issues>
+        } @else {
+          <p class="gv-muted">Nenhum bloqueio ou aviso encontrado.</p>
+        }
+        @if (hasWarnings) {
+          <po-checkbox name="ack" [ngModel]="acknowledge" (ngModelChange)="acknowledge = $event" p-label="Li os avisos e quero gravar mesmo assim"></po-checkbox>
+        }
+      }
+      @case ('result') {
+        <p>Registro relido da VTEX após a gravação:</p>
+        <po-table [p-columns]="resultColumns" [p-items]="resultRows" [p-hide-columns-manager]="true"></po-table>
+        @if (issues().length) {
+          <app-issues [issues]="issues()"></app-issues>
+        }
+      }
+    }
+  }
+</po-modal>

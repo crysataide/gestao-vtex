@@ -1,0 +1,41 @@
+<po-page-default p-title="Pedidos (somente consulta)" [p-actions]="actions">
+  <div class="po-row">
+    <po-select class="po-md-4" name="account" p-label="Conta VTEX" [p-options]="accounts" [ngModel]="f['account']" (ngModelChange)="f['account'] = $event"></po-select>
+    <po-datepicker class="po-md-2" name="dateFrom" p-label="Criado de" [ngModel]="f['dateFrom']" (ngModelChange)="f['dateFrom'] = $event"></po-datepicker>
+    <po-datepicker class="po-md-2" name="dateTo" p-label="Criado até" [ngModel]="f['dateTo']" (ngModelChange)="f['dateTo'] = $event"></po-datepicker>
+    <po-multiselect class="po-md-4" name="status" p-label="Status na VTEX" [p-options]="statusOptions" [ngModel]="statuses" (ngModelChange)="statuses = $event" p-placeholder="Todos"></po-multiselect>
+    <po-input class="po-md-3" name="name" p-label="Nome do cliente" [ngModel]="f['name']" (ngModelChange)="f['name'] = $event" (keyup.enter)="search()" [p-clean]="true"></po-input>
+    <po-input class="po-md-3" name="document" p-label="CPF/CNPJ" [ngModel]="f['document']" (ngModelChange)="f['document'] = $event" (keyup.enter)="search()" [p-clean]="true"></po-input>
+    <po-input class="po-md-3" name="customerId" p-label="ID do cliente (CL)" [ngModel]="f['customerId']" (ngModelChange)="f['customerId'] = $event" (keyup.enter)="search()" [p-clean]="true"></po-input>
+    <po-input class="po-md-3" name="orderId" p-label="ID do pedido" p-placeholder="Com ou sem QRZ-" [ngModel]="f['orderId']" (ngModelChange)="f['orderId'] = $event" (keyup.enter)="search()" [p-clean]="true"></po-input>
+    <po-select class="po-md-2" name="pageSize" p-label="Tamanho da página" [p-options]="pageSizes" [ngModel]="pageSize" (ngModelChange)="pageSize = $event"></po-select>
+    <div class="po-md-4 gv-toolbar-actions" style="padding-top: 28px">
+      <po-button p-label="Pesquisar" p-kind="primary" p-icon="an an-magnifying-glass" (p-click)="search()" [p-loading]="loading()"></po-button>
+      <po-button p-label="Filtro padrão" (p-click)="defaults()"></po-button>
+    </div>
+  </div>
+  <p class="gv-muted">
+    Padrão: pedidos "Pronto para manuseio" dos últimos 7 dias (a mesma seleção do job de importação do ERP).
+    Com "Todas as contas", cada página traz parte dos pedidos de cada conta, ordenados por data dentro da página.
+  </p>
+  @for (a of unavailable; track a.account) { <p class="gv-muted">Conta {{ a.account }} não consultada: {{ a.message }}</p> }
+  @for (e of accountErrors; track e) { <p class="po-font-text-bold" style="color: var(--color-feedback-negative-base, #be3e37)">Falha na conta {{ e }}</p> }
+  @if (collisions.length) { <p class="po-font-text-bold">O mesmo ID de pedido existe em mais de uma conta: {{ collisions.join(', ') }}. Confira a coluna "Conta VTEX" antes de agir.</p> }
+  <p class="po-font-text-bold gv-count" aria-live="polite">
+    {{ countText }}
+    @if (updatedAt() && !loading()) { <span class="gv-muted">Consultado às {{ updatedAt() }}.</span> }
+    @if (loading() && items.length) { <span class="gv-muted">Atualizando...</span> }
+  </p>
+  @if (hasNext && items.length >= maxRows) { <p class="gv-muted">Limite de {{ maxRows }} linhas na tela atingido: refine os filtros para ver outros pedidos.</p> }
+  @if (errorText()) { <p class="po-font-text-bold" style="color: var(--color-feedback-negative-base, #be3e37)">{{ errorText() }}</p> }
+  <po-table
+    [p-columns]="columns"
+    [p-items]="items"
+    [p-loading]="loading()"
+    [p-striped]="true"
+    [p-hide-columns-manager]="true"
+    [p-show-more-disabled]="!canShowMore"
+    (p-show-more)="showMore()"
+    [p-literals]="{ noData: 'Nenhum pedido encontrado com estes filtros.', loadMoreData: 'Carregar mais' }"
+  ></po-table>
+</po-page-default>

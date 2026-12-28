@@ -1,0 +1,43 @@
+<po-page-default [p-title]="meta.plural" [p-actions]="actions">
+  <div class="po-row">
+    @for (f of meta.filters; track f.name) {
+      @if (f.type === 'select') {
+        <po-select class="po-md-3" [name]="f.name" [p-label]="f.label" [p-options]="f.options ?? []" [ngModel]="filters[f.name]" (ngModelChange)="filters[f.name] = $event" [p-placeholder]="'Todos'"></po-select>
+      } @else {
+        <po-input class="po-md-3" [name]="f.name" [p-label]="f.label" [ngModel]="filters[f.name]" (ngModelChange)="filters[f.name] = $event" (keyup.enter)="search()" [p-clean]="true"></po-input>
+      }
+    }
+    <po-select class="po-md-3" name="sort" p-label="Ordenação" [p-options]="meta.sortFields" [ngModel]="sort" (ngModelChange)="sort = $event"></po-select>
+    <po-select class="po-md-2" name="pageSize" p-label="Tamanho da página" [p-options]="pageSizes" [ngModel]="pageSize" (ngModelChange)="pageSize = $event"></po-select>
+    <div class="po-md-4 gv-toolbar-actions" style="padding-top: 28px">
+      <po-button p-label="Pesquisar" p-kind="primary" p-icon="an an-magnifying-glass" (p-click)="search()" [p-loading]="loading()"></po-button>
+      <po-button p-label="Limpar filtros" (p-click)="clear()"></po-button>
+    </div>
+  </div>
+  <p class="po-font-text-bold gv-count" aria-live="polite">
+    {{ countText }}
+    @if (updatedAt() && !loading()) { <span class="gv-muted">Consultado às {{ updatedAt() }}.</span> }
+    @if (loading() && items.length) { <span class="gv-muted">Atualizando...</span> }
+  </p>
+  @if (hasNext && items.length >= maxRows) {
+    <p class="gv-muted">Limite de {{ maxRows }} linhas na tela atingido: refine os filtros para ver outros registros.</p>
+  }
+  <p class="gv-muted">
+    @if (hasText) { A busca por texto procura {{ meta.name === 'CL' ? 'nome, e-mail e documento' : 'o nome' }}; os demais filtros exigem o valor exato. }
+    @else { Os filtros exigem o valor exato. }
+    A VTEX pagina até 10.000 registros: refine os filtros se precisar ir além.
+  </p>
+  @if (errorText()) { <p class="po-font-text-bold" style="color: var(--color-feedback-negative-base, #be3e37)">{{ errorText() }}</p> }
+  <po-table
+    [p-columns]="columns"
+    [p-items]="items"
+    [p-loading]="loading()"
+    [p-hide-columns-manager]="true"
+    [p-striped]="true"
+    [p-show-more-disabled]="!canShowMore"
+    (p-show-more)="showMore()"
+    [p-literals]="{ noData: 'Nenhum registro encontrado com estes filtros.', loadMoreData: 'Carregar mais' }"
+    [p-actions]="tableActions"
+  ></po-table>
+  <app-entity-form (created)="onCreated($event)"></app-entity-form>
+</po-page-default>

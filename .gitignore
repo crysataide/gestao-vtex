@@ -1,0 +1,10 @@
+node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/out-tsc/
+*.app
+# Segredos locais do backend (copie server/.env.example)
+server/.env
+.env
+.DS_Store
+Thumbs.db

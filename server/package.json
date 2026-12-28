@@ -1,0 +1,12 @@
+{
+  "name": "gestao-vtex-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Backend do gestao-vtex: única parte que chama a VTEX, com as credenciais em variáveis de ambiente.",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env index.mjs",
+    "test": "node --test"
+  }
+}

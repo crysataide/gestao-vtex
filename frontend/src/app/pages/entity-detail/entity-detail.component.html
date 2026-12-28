@@ -1,0 +1,93 @@
+<po-page-default [p-title]="title" [p-actions]="actions" [p-breadcrumb]="{ items: [{ label: meta.plural, link: '/' + meta.route }, { label: meta.label }] }">
+  @if (loading()) { <po-loading-overlay p-text="Consultando a VTEX..." [p-screen-lock]="true"></po-loading-overlay> }
+  @if (errorText()) { <p class="po-font-text-bold" style="color: var(--color-feedback-negative-base, #be3e37)">{{ errorText() }}</p> }
+  @if (item(); as it) {
+    <div class="gv-toolbar-actions">
+      <span class="gv-muted">ID</span> <span class="gv-mono">{{ it['id'] }}</span>
+      @if (activeTag; as t) { <po-tag [p-value]="t.text" [p-type]="t.type"></po-tag> }
+      @if (updatedAt()) { <span class="gv-muted">Consultado na VTEX às {{ updatedAt() }}.</span> }
+    </div>
+
+    <po-tabs>
+      <po-tab p-label="Dados" [p-active]="true">
+        <po-widget p-title="Campos editáveis">
+          <div class="gv-field-grid">
+            @for (f of editableFields; track f.name) {
+              <div class="gv-field gv-editable">
+                <label>{{ f.label }} <span class="gv-mono">({{ f.name }})</span></label>
+                @if (f.type === 'ref' && it[f.name]) {
+                  <a class="value gv-mono" href="javascript:void(0)" (click)="refLink(f)">{{ value(f) }}</a>
+                } @else { <div class="value">{{ value(f) }}</div> }
+              </div>
+            }
+          </div>
+        </po-widget>
+        <po-widget p-title="Identidade e campos somente leitura">
+          <div class="gv-field-grid">
+            @for (f of readonlyFields; track f.name) {
+              <div class="gv-field">
+                <label>{{ f.label }} <span class="gv-mono">({{ f.name }})</span></label>
+                @if (f.type === 'ref' && it[f.name]) {
+                  <a class="value gv-mono" href="javascript:void(0)" (click)="refLink(f)">{{ value(f) }}</a>
+                } @else { <div class="value">{{ value(f) }}</div> }
+              </div>
+            }
+          </div>
+        </po-widget>
+        <po-widget p-title="Campos de sistema da VTEX">
+          <div class="gv-field-grid">
+            @for (f of systemFields; track f.name) {
+              <div class="gv-field"><label>{{ f.label }} <span class="gv-mono">({{ f.name }})</span></label><div class="value gv-mono">{{ value(f) }}</div></div>
+            }
+          </div>
+        </po-widget>
+      </po-tab>
+
+      <po-tab [p-label]="tabLabel('Diagnóstico', issues.length)">
+        <p class="gv-muted">Divergências encontradas nos dados da VTEX. Nada é corrigido automaticamente.</p>
+        <app-issues [issues]="issues" emptyText="Nenhuma divergência encontrada."></app-issues>
+        @if (suggestion) {
+          <po-button p-label="Alinhar CL ao vínculo ativo" p-icon="an an-link" (p-click)="alignCustomer()"></po-button>
+          <span class="gv-muted"> Abre a edição do cliente com organização e centro de custo do único vínculo ativo e coerente, para você revisar e confirmar.</span>
+        }
+      </po-tab>
+
+      @if (meta.name !== 'AD') {
+      <po-tab [p-label]="tabLabel('Usuários B2B', links.length)">
+        @if (meta.name === 'cost_centers' || meta.name === 'b2b_users') {
+          <p class="gv-muted">Inclui usuários de todos os centros de custo com o mesmo CNPJ, pois a unicidade de vínculo ativo é por CNPJ.</p>
+        }
+        <po-table [p-columns]="userColumns" [p-items]="userRows" [p-actions]="userActions" [p-hide-columns-manager]="true" [p-striped]="true" [p-literals]="{ noData: 'Nenhum usuário B2B vinculado.' }"></po-table>
+      </po-tab>
+      }
+      @if (meta.name === 'CL') {
+        <po-tab [p-label]="tabLabel('Endereços', addresses.length, rel?.addressTotal)">
+          <p class="gv-muted">Endereços da entidade AD com userId igual ao ID (ou ao userId) deste cliente. Editar e excluir um endereço não altera o cliente nem os outros endereços.</p>
+          <div class="gv-toolbar-actions">
+            <po-button p-label="Incluir endereço" p-icon="an an-plus" (p-click)="addAddress()"></po-button>
+            <po-button p-label="Abrir no painel de endereços" p-kind="tertiary" (p-click)="openAddressPanel()"></po-button>
+          </div>
+          <po-table [p-columns]="addressColumns" [p-items]="addresses" [p-actions]="addressActions" [p-hide-columns-manager]="true" [p-striped]="true" [p-literals]="{ noData: 'Nenhum endereço cadastrado para este cliente.' }"></po-table>
+        </po-tab>
+      }
+
+      @if (meta.name !== 'CL') {
+        <po-tab [p-label]="meta.name === 'AD' ? 'Cliente (' + customers.length + ')' : tabLabel('Clientes', customers.length)">
+          <po-table [p-columns]="customerColumns" [p-items]="customers" [p-hide-columns-manager]="true" [p-striped]="true" [p-literals]="{ noData: 'Nenhum cliente vinculado.' }"></po-table>
+        </po-tab>
+      }
+      @if (meta.name !== 'organizations' && meta.name !== 'AD') {
+        <po-tab [p-label]="tabLabel('Organizações', organizations.length)">
+          <po-table [p-columns]="orgColumns" [p-items]="organizations" [p-actions]="orgActions" [p-hide-columns-manager]="true" [p-striped]="true" [p-literals]="{ noData: 'Nenhuma organização vinculada.' }"></po-table>
+        </po-tab>
+      }
+      @if (meta.name !== 'AD') {
+      <po-tab [p-label]="tabLabel('Centros de custo', costCenters.length)">
+        <po-table [p-columns]="costColumns" [p-items]="costCenters" [p-actions]="costActions" [p-hide-columns-manager]="true" [p-striped]="true" [p-literals]="{ noData: 'Nenhum centro de custo vinculado.' }"></po-table>
+      </po-tab>
+      }
+    </po-tabs>
+  }
+  <app-entity-form (saved)="onSaved($event)" (created)="onCreated($event)"></app-entity-form>
+  <app-delete-dialog (finished)="onDeleted($event)"></app-delete-dialog>
+</po-page-default>
